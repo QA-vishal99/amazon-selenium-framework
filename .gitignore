@@ -1,0 +1,18 @@
+# Maven build output
+target/
+
+# TestNG & ExtentReports output
+test-output/
+Reports/
+screenshots/
+
+# Eclipse & Maven wrapper files
+.classpath
+.project
+.settings/
+.mvn/
+
+# OS & Log files
+*.log
+.DS_Store
+Thumbs.db
