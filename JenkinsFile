@@ -1,5 +1,4 @@
 pipeline {
-
     agent any
 
     tools {
@@ -7,55 +6,41 @@ pipeline {
         maven 'Maven'
     }
 
-    options {
-        timestamps()
-        timeout(time: 30, unit: 'MINUTES')
-    }
-
     stages {
-
         stage('Checkout') {
             steps {
-                echo 'Checking out source code from GitHub'
                 checkout scm
             }
         }
 
-        stage('Verify Java and Maven') {
-            steps {
-                bat 'java -version'
-                bat 'mvn -version'
-            }
-        }
-
-        stage('Clean and Build') {
+        stage('Build') {
             steps {
                 bat 'mvn -B clean compile'
             }
         }
 
-        stage('Execute TestNG Suite') {
+        stage('Run TestNG Tests') {
             steps {
                 bat 'mvn -B test'
             }
         }
     }
 
-   post {
-    always {
-        publishHTML(target: [
-            reportDir: 'test-output',
-            reportFiles: 'ExtentReport.html',
-            reportName: 'Extent Automation Report',
-            keepAll: true,
-            alwaysLinkToLastBuild: true,
-            allowMissing: false
-        ])
+    post {
+        always {
+            publishHTML(target: [
+                reportDir: 'test-output',
+                reportFiles: 'ExtentReport.html',
+                reportName: 'Amazon Extent Report',
+                keepAll: true,
+                alwaysLinkToLastBuild: true,
+                allowMissing: false
+            ])
 
-        archiveArtifacts(
-            artifacts: 'test-output/**/*',
-            allowEmptyArchive: true
-        )
+            archiveArtifacts(
+                artifacts: 'test-output/**/*',
+                allowEmptyArchive: true
+            )
+        }
     }
-}
 }
