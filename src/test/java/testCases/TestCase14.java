@@ -37,15 +37,7 @@ public class TestCase14 extends BaseTest {
         basePage.refreshPage();
         
         CartPage cartPage = new CartPage(driver);
-        //String actual =cartPage.productText();
         
-       // System.out.println(actual);
-		//String expected = "Sony WH-1000XM5";
-		
-		//Assert.assertTrue(actual.contains(expected),"Validation Failed");
-        
-        //String cartCount = cartPage.cartText();
-		//System.out.println(cartCount);
         String expected = "1";
         String cartCount = cartPage.cartText(expected);
 		Assert.assertEquals(cartCount, expected, "Cart header text mismatch!");

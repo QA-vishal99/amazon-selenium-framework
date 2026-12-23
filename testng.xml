@@ -6,7 +6,7 @@
     </listeners>
   <test name="Test">
     <classes>
-      <class name="testCases.TestCase14"/>
+      <class name="testCases.TestCase01"/>
     </classes>
   </test> <!-- Test -->
 </suite> <!-- Suite -->

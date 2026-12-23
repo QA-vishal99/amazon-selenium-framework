@@ -17,8 +17,8 @@ public class HomePage extends BasePage {
 	private By searchIcon = By.id("nav-search-submit-button");
 	
 	private By languageFooterLink = By.id("icp-touch-link-language");
-	private By hindiRadioButton = By.xpath("(//i[contains(@class,'a-icon-radio')])[2]");
-	private By saveChangesBtn = By.xpath("//input[@class='a-button-input']");
+	private By hindiRadioButton = By.xpath("//span[contains(text(),'हिन्दी - ')]");
+	private By saveChangesBtn = By.xpath("//span[contains(text(),'परिवर्तन सहेजें')]");
 	private By accountNavLine1 = By.id("nav-link-accountList-nav-line-1");
 	
 	private By navLinksLocator = By.xpath("//div[@id='nav-xshop']//a[contains(@class, 'nav-a')]");
