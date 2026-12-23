@@ -43,22 +43,34 @@ public class BaseTest {
 	
 	
 	// Utility method to capture screenshots for failed test cases
-    public static String captureScreenshot(String testName) {
-        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-        TakesScreenshot ts = (TakesScreenshot) driver;
-        File source = ts.getScreenshotAs(OutputType.FILE);
-
-        String destinationPath = System.getProperty("user.dir") 
-                + "/test-output/screenshots/" + testName + "_" + timeStamp + ".png";
-        
-        File finalDestination = new File(destinationPath);
-        try {
-            FileUtils.copyFile(source, finalDestination);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return destinationPath;
+     
+public static String captureScreenshot(String testName) {
+    String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss")
+            .format(new Date());
+    // Screenshot directory inside test-output
+    String screenshotDirectory = System.getProperty("user.dir")
+            + File.separator + "test-output"
+            + File.separator + "screenshots";
+    File directory = new File(screenshotDirectory);
+    // Create directory if it does not exist
+    if (!directory.exists()) {
+        directory.mkdirs();
     }
+    String fileName = testName + "_" + timeStamp + ".png";
+    File destination = new File(directory, fileName);
+    TakesScreenshot ts = (TakesScreenshot) driver;
+    File source = ts.getScreenshotAs(OutputType.FILE);
+    try {
+        FileUtils.copyFile(source, destination);
+        // Return relative path from ExtentReport.html
+        return "screenshots/" + fileName;
+    } catch (IOException e) {
+        e.printStackTrace();
+        return null;
+    }
+}
+ 
+ 
 	
 
 }
