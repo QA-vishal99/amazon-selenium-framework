@@ -42,17 +42,24 @@ pipeline {
     }
 
     post {
-        always {
-            junit testResults: 'target/surefire-reports/*.xml',
-                  allowEmptyResults: true
-        }
+    always {
 
-        success {
-            echo 'Test execution completed successfully!'
-        }
+        junit testResults: 'target/surefire-reports/*.xml',
+              allowEmptyResults: true
 
-        failure {
-            echo 'Build or test execution failed. Check Console Output.'
-        }
+        publishHTML(target: [
+            reportDir: 'test-output',
+            reportFiles: 'ExtentReport.html',
+            reportName: 'Extent Automation Report',
+            keepAll: true,
+            alwaysLinkToLastBuild: true,
+            allowMissing: true
+        ])
+
+        archiveArtifacts(
+            artifacts: 'test-output/**/*',
+            allowEmptyArchive: true
+        )
     }
+}
 }
