@@ -12,55 +12,79 @@ import testCases.BaseTest;
 
 public class TestListener implements ITestListener {
 
-    private static ExtentReports extent = ExtentReportManager.createInstance();
-    private static ThreadLocal<Object> extentTest = new ThreadLocal<>();
+    private static ExtentReports extent =
+            ExtentReportManager.createInstance();
+
+    private static ThreadLocal<ExtentTest> extentTest =
+            new ThreadLocal<>();
 
     @Override
     public void onStart(ITestContext context) {
-        // Triggered when test tag starts in testng.xml
+        System.out.println("Test execution started");
     }
 
     @Override
     public void onTestStart(ITestResult result) {
-        ExtentTest test = extent.createTest(result.getMethod().getMethodName());
+        ExtentTest test =
+                extent.createTest(result.getMethod().getMethodName());
+
         extentTest.set(test);
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
-        ((ExtentTest) extentTest.get()).log(Status.PASS, "Test Passed: " + result.getMethod().getMethodName());
-        
-        try {
-            String screenshotPath = BaseTest.captureScreenshot(result.getMethod().getMethodName());
-            ((ExtentTest) extentTest.get()).addScreenCaptureFromPath(screenshotPath);
-        } catch (Exception e) {
-            ((ExtentTest) extentTest.get()).log(Status.INFO, "Passed to attach screenshot: " + e.getMessage());
-        }
+        ExtentTest test = extentTest.get();
+
+        test.log(Status.PASS, "Test Passed");
+
+        attachScreenshot(test, result);
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
-        ((ExtentTest) extentTest.get()).log(Status.FAIL, "Test Failed: " + result.getMethod().getMethodName());
-        ((ExtentTest) extentTest.get()).log(Status.FAIL, result.getThrowable());
+        ExtentTest test = extentTest.get();
 
-        // Capture screenshot on failure
-        try {
-            String screenshotPath = BaseTest.captureScreenshot(result.getMethod().getMethodName());
-            ((ExtentTest) extentTest.get()).addScreenCaptureFromPath(screenshotPath);
-        } catch (Exception e) {
-            ((ExtentTest) extentTest.get()).log(Status.INFO, "Failed to attach screenshot: " + e.getMessage());
-        }
+        test.log(Status.FAIL, "Test Failed");
+        test.log(Status.FAIL, result.getThrowable());
+
+        attachScreenshot(test, result);
     }
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        ((ExtentTest) extentTest.get()).log(Status.SKIP, "Test Skipped: " + result.getMethod().getMethodName());
+        ExtentTest test = extentTest.get();
+
+        if (test != null) {
+            test.log(Status.SKIP, "Test Skipped");
+        }
+    }
+
+    private void attachScreenshot(
+            ExtentTest test, ITestResult result) {
+
+        try {
+            String screenshotPath =
+                    BaseTest.captureScreenshot(
+                            result.getMethod().getMethodName());
+
+            test.addScreenCaptureFromPath(screenshotPath);
+
+        } catch (Exception e) {
+            test.log(Status.INFO,
+                    "Screenshot attachment failed: "
+                    + e.getMessage());
+        }
     }
 
     @Override
     public void onFinish(ITestContext context) {
+
         if (extent != null) {
             extent.flush();
         }
+
+        extentTest.remove();
+
+        System.out.println("Extent report generated");
     }
 }
