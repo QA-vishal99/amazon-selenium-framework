@@ -41,19 +41,15 @@ pipeline {
         }
     }
 
-    post {
+   post {
     always {
-
-        junit testResults: 'target/surefire-reports/*.xml',
-              allowEmptyResults: true
-
         publishHTML(target: [
             reportDir: 'test-output',
             reportFiles: 'ExtentReport.html',
             reportName: 'Extent Automation Report',
             keepAll: true,
             alwaysLinkToLastBuild: true,
-            allowMissing: true
+            allowMissing: false
         ])
 
         archiveArtifacts(
