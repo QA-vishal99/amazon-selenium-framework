@@ -1,0 +1,58 @@
+pipeline {
+
+    agent any
+
+    tools {
+        jdk 'JDK21'
+        maven 'Maven'
+    }
+
+    options {
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out source code from GitHub'
+                checkout scm
+            }
+        }
+
+        stage('Verify Java and Maven') {
+            steps {
+                bat 'java -version'
+                bat 'mvn -version'
+            }
+        }
+
+        stage('Clean and Build') {
+            steps {
+                bat 'mvn -B clean compile'
+            }
+        }
+
+        stage('Execute TestNG Suite') {
+            steps {
+                bat 'mvn -B test'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: 'target/surefire-reports/*.xml',
+                  allowEmptyResults: true
+        }
+
+        success {
+            echo 'Test execution completed successfully!'
+        }
+
+        failure {
+            echo 'Build or test execution failed. Check Console Output.'
+        }
+    }
+}
