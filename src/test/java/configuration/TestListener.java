@@ -29,6 +29,13 @@ public class TestListener implements ITestListener {
     @Override
     public void onTestSuccess(ITestResult result) {
         ((ExtentTest) extentTest.get()).log(Status.PASS, "Test Passed: " + result.getMethod().getMethodName());
+        
+        try {
+            String screenshotPath = BaseTest.captureScreenshot(result.getMethod().getMethodName());
+            ((ExtentTest) extentTest.get()).addScreenCaptureFromPath(screenshotPath);
+        } catch (Exception e) {
+            ((ExtentTest) extentTest.get()).log(Status.INFO, "Passed to attach screenshot: " + e.getMessage());
+        }
     }
 
     @Override
